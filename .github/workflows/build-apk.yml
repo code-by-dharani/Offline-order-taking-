@@ -41,10 +41,10 @@ jobs:
         run: |
           echo "ANDROID_HOME=/usr/local/lib/android/sdk" >> "$GITHUB_ENV"
           echo "ANDROID_SDK_ROOT=/usr/local/lib/android/sdk" >> "$GITHUB_ENV"
-          SDKMANAGER="$(find /usr/local/lib/android/sdk -type f -name sdkmanager 2>/dev/null | head -n 1)"
-          if [ -z "$SDKMANAGER" ]; then
-            echo "Android SDK manager was not found on this runner."
-            find /usr/local/lib/android -maxdepth 5 -type d 2>/dev/null | head -100
+          SDKMANAGER="/usr/local/lib/android/sdk/cmdline-tools/16.0/bin/sdkmanager"
+          if [ ! -x "$SDKMANAGER" ]; then
+            echo "Expected Android SDK manager not found: $SDKMANAGER"
+            find /usr/local/lib/android/sdk -maxdepth 6 -type f -name sdkmanager 2>/dev/null || true
             exit 1
           fi
           echo "Using SDK manager: $SDKMANAGER"
