@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#111827"><title>DOLITO ICE WORLD - Order Book</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f5f7;color:#18202b;font-family:Arial,sans-serif}.top{background:#101827;color:white;padding:18px 16px;position:sticky;top:0;z-index:5}.top h1{font-size:21px;margin:0}.top p{margin:5px 0 0;color:#cbd5e1;font-size:12px}.wrap{padding:12px;max-width:900px;margin:auto}.tabs{display:flex;gap:8px;overflow:auto;padding:4px 0 12px}.tab{white-space:nowrap;border:1px solid #d4d9e1;background:white;border-radius:20px;padding:9px 13px;font-weight:700}.tab.active{background:#172554;color:white;border-color:#172554}.search{width:100%;padding:13px;border:1px solid #cbd5e1;border-radius:12px;font-size:16px;margin:3px 0 12px}.section{font-weight:800;margin:8px 0 10px}.item{background:white;border:1px solid #e0e4ea;border-radius:12px;padding:11px;margin:7px 0;display:flex;align-items:center;gap:9px}.name{flex:1;font-weight:700;font-size:14px}.price{font-weight:800;min-width:48px;text-align:right}.qty{display:flex;align-items:center;gap:8px}.qty button,.smallbtn{border:0;background:#e8edf5;border-radius:9px;padding:8px 12px;font-size:18px;font-weight:800}.qty span{min-width:18px;text-align:center;font-weight:800}.bottom{position:sticky;bottom:0;background:white;border-top:1px solid #dce1e8;padding:12px;box-shadow:0 -4px 14px #0001}.totalrow{display:flex;justify-content:space-between;font-size:19px;font-weight:900;margin-bottom:9px}.actions{display:flex;gap:8px}.primary,.secondary{border:0;border-radius:10px;padding:13px;font-weight:800;font-size:14px;flex:1}.primary{background:#172554;color:white}.secondary{background:#e8edf5;color:#18202b}.panel{background:white;border-radius:12px;padding:13px;margin:10px 0}.hidden{display:none}.orderline{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid #eee;font-size:14px}.badge{font-size:11px;background:#eef2ff;padding:4px 7px;border-radius:10px}.done{text-decoration:line-through;color:#788}.muted{color:#64748b;font-size:12px}.orderhead{display:flex;justify-content:space-between;align-items:center;gap:8px}.danger{color:#b91c1c}.empty{text-align:center;padding:28px;color:#64748b}
+</style></head>
+<body>
+<header class="top"><h1>DOLITO ICE WORLD</h1><p>OFFLINE ORDER BOOK · Shopkeeper & Kitchen</p></header>
+<main class="wrap">
+<div class="tabs"><button class="tab active" data-view="take">Take Order</button><button class="tab" data-view="kitchen">Kitchen</button><button class="tab" data-view="history">Saved Orders</button></div>
+<section id="take">
+<input id="search" class="search" placeholder="Search dishes..." autocomplete="off">
+<div id="categories" class="tabs"></div><div id="menu"></div>
+</section>
+<section id="kitchen" class="hidden"><div class="section">Kitchen preparation checklist</div><div id="kitchenList"></div></section>
+<section id="history" class="hidden"><div class="section">Saved orders on this device</div><div id="historyList"></div></section>
+</main>
+<footer class="bottom" id="billbar"><div class="totalrow"><span>Current Bill</span><span id="total">₹0</span></div><div class="actions"><button class="secondary" id="clear">Clear</button><button class="primary" id="save">Save Order</button></div></footer>
+<script>
+const menuData = [
+["Ice Pops",[
+["Red Velvet",10],["Tiramisu",10],["Custard Apple",10],["Meetha Paan",10],["ABC",10],["Chilly Guava",10],["Chikku",10],["Tender Coconut",10],["Butter Scotch Nuts",15],["Mango",10],["Malaysian Milo",10],["Fig N Honey",10],["Biscoff",10],["Rose&Nuts",15],["Royal Coffee",10],["Jigarthanda",10],["Jack Fruit",10],["Strawberry Blast",10],["Boost",10],["Lychee Buddy",10],["Black Currant Bliss",10],["Vanilla Nuts",15],["Blue Berry",10],["Choco Nuts",15],["Cerelac",15]]],
+["Maggi",[["Veg Maggi",40],["Panner Maggi",60],["Chicken Maggi",75],["Egg Maggi",50]]],
+["Mojito",[["Mint Mojito",60],["Blue Lagoon Mojito",80],["Bubble Gum Mojito",60],["Strawberry Mojito",60],["Mango Mojito",60],["Green Apple Mojito",80],["Kiwi Mojito",80],["Blueberry Mojito",80],["Black Current Mojito",80],["Pineapple Mojito",60],["Green Mint Mojito",90]]],
+["Fresh Juice",[["Apple Juice",80],["Orange Juice",70],["Pomegranate Juice",80],["Mosambi Juice",60],["Muskmelon Juice",50],["Watermelon Juice",50],["Pineapple Juice",50],["Grapes Juice",50],["Lemon Juice",30],["Lemon Mint Juice",40]]],
+["Milkshake",[["Vanilla Milkshake",80],["Strawberry Milkshake",80],["Blueberry Milkshake",90],["Blackcurrent Milkshake",80],["Butterscotch Milkshake",90],["Mango Milkshake",90],["Kiwi Milkshake",90],["Custard Apple Milkshake",90],["Jack Fruit Milkshake",100]]],
+["Special Milkshake",[["Oreo",120],["Kitkat",120],["Red Banana with Boost",120],["Boomer",120]]],
+["Milk",[["Rose Milk",40],["Badam Milk",60],["Pista Milk",40]]],
+["Flavoured Ice Cream Scoops",[["Gulab Jamun",55],["Mango",45],["Dry Fruits",65],["Vanilla",35],["Custard Apple",60],["Jackfruit",65]]],
+["Starters",[["French Fries",75],["Peri Peri Fries",80],["Masala Fries",90],["Smile",90]]],
+["Veg Starters",[["Veg Nuggets",100],["Veg Cheese Balls",100],["Veg Cutlet",60],["Panner Cutlet",50]]],
+["Non-Veg Starters",[["Chicken Nuggets",100],["Chicken Pops",100],["Chicken Popcorn",100],["Chicken Lollipop",120],["Chicken Wings",120],["Chicken Cheese Balls",100],["Chicken Strips",110]]],
+["Momos",[["Veg Momos",90],["Paneer Momos",100],["Mushroom Momos",110],["Corn Cheese Momos",110],["Chicken Momos",100],["Peri Peri Chicken Momos",110],["Chicken Tikka Momos",110]]],
+["Sandwich",[["Veg Sandwich",80],["Panner Sandwich",100],["Corn Cheese Sandwich",100],["Egg Sandwich",80],["Chicken Sandwich",110]]],
+["Bread Omelette",[["Plain Bread Omelette",50],["Garlic Bread Omelette",60]]],
+["Frankie",[["Veg Frankie",80],["Panner Frankie",90],["Corn Cheese Frankie",90],["Egg Frankie",70],["Chicken Frankie",110]]],
+["Burger",[["Veg Burger",100],["Panner Burger",110],["Aloo Tikka Burger",90],["Egg Burger",80],["Chicken Burger",120]]],
+["Pizza",[["Veg Pizza",100],["Corn Pizza",110],["Paneer Pizza",120],["Chicken Pizza",130]]]
+];
+let selectedCategory="Ice Pops", quantities={}, orders=JSON.parse(localStorage.getItem("dolito_orders")||"[]");
+const money=n=>"₹"+Number(n).toFixed(0), allItems=()=>menuData.flatMap(([cat,items])=>items.map(([name,price])=>({cat,name,price})));
+function renderCategories(){document.getElementById("categories").innerHTML=menuData.map(([c])=>'<button class="tab '+(c===selectedCategory?'active':'')+'" data-cat="'+c+'">'+c+'</button>').join("");document.querySelectorAll("[data-cat]").forEach(b=>b.onclick=()=>{selectedCategory=b.dataset.cat;renderCategories();renderMenu()})}
+function renderMenu(){let q=document.getElementById("search").value.trim().toLowerCase();let cats=menuData.filter(([c])=>q||c===selectedCategory);document.getElementById("menu").innerHTML=cats.map(([cat,items])=>{let visible=items.filter(([n])=>!q||n.toLowerCase().includes(q)||cat.toLowerCase().includes(q));if(!visible.length)return "";return '<div class="section">'+cat+'</div>'+visible.map(([name,price])=>{let key=cat+"|"+name,qty=quantities[key]||0;return '<div class="item"><div class="name">'+name+'</div><div class="price">'+money(price)+'</div><div class="qty"><button data-minus="'+key+'">−</button><span>'+qty+'</span><button data-plus="'+key+'">+</button></div></div>'}).join("")}).join("")||'<div class="empty">No matching dishes</div>';document.querySelectorAll("[data-plus]").forEach(b=>b.onclick=()=>change(b.dataset.plus,1));document.querySelectorAll("[data-minus]").forEach(b=>b.onclick=()=>change(b.dataset.minus,-1))}
+function change(key,delta){quantities[key]=Math.max(0,(quantities[key]||0)+delta);if(!quantities[key])delete quantities[key];renderMenu();updateTotal()}
+function currentLines(){return allItems().filter(x=>(quantities[x.cat+"|"+x.name]||0)>0).map(x=>({...x,qty:quantities[x.cat+"|"+x.name],done:false}))}
+function sum(lines){return lines.reduce((s,x)=>s+x.price*x.qty,0)}
+function updateTotal(){document.getElementById("total").textContent=money(sum(currentLines()))}
+function saveOrder(){let lines=currentLines();if(!lines.length){alert("Please select at least one dish.");return}let order={id:Date.now(),time:new Date().toLocaleString(),lines,total:sum(lines)};orders.unshift(order);localStorage.setItem("dolito_orders",JSON.stringify(orders));quantities={};renderMenu();updateTotal();alert("Order saved!");}
+function renderHistory(){let el=document.getElementById("historyList");el.innerHTML=orders.length?orders.map(o=>'<div class="panel"><div class="orderhead"><b>Order #'+String(o.id).slice(-5)+'</b><span class="badge">'+o.time+'</span></div>'+o.lines.map(x=>'<div class="orderline"><span>'+x.qty+' × '+x.name+'</span><b>'+money(x.qty*x.price)+'</b></div>').join("")+'<div class="orderhead" style="margin-top:10px"><b>Total '+money(o.total)+'</b><button class="smallbtn" data-delete="'+o.id+'">Delete</button></div></div>').join(""):'<div class="empty">No saved orders yet</div>';document.querySelectorAll("[data-delete]").forEach(b=>b.onclick=()=>{orders=orders.filter(o=>o.id!=b.dataset.delete);localStorage.setItem("dolito_orders",JSON.stringify(orders));renderHistory()})}
+function renderKitchen(){let el=document.getElementById("kitchenList");let active=orders.filter(o=>o.lines.some(x=>!x.done));el.innerHTML=active.length?active.map(o=>'<div class="panel"><div class="orderhead"><b>Order #'+String(o.id).slice(-5)+'</b><span class="badge">'+o.time+'</span></div>'+o.lines.map((x,i)=>'<div class="orderline"><label class="'+(x.done?'done':'')+'"><input type="checkbox" data-done="'+o.id+':'+i+'" '+(x.done?'checked':'')+'> '+x.qty+' × '+x.name+'</label><b>'+money(x.qty*x.price)+'</b></div>').join("")+'</div>').join(""):'<div class="empty">All saved orders are prepared.</div>';document.querySelectorAll("[data-done]").forEach(b=>b.onchange=()=>{let [id,i]=b.dataset.done.split(":");let o=orders.find(x=>x.id==id);if(o){o.lines[+i].done=b.checked;localStorage.setItem("dolito_orders",JSON.stringify(orders));renderKitchen()}})}
+document.querySelectorAll("[data-view]").forEach(b=>b.onclick=()=>{document.querySelectorAll("[data-view]").forEach(x=>x.classList.toggle("active",x===b));["take","kitchen","history"].forEach(v=>document.getElementById(v).classList.toggle("hidden",v!==b.dataset.view));document.getElementById("billbar").classList.toggle("hidden",b.dataset.view!=="take");if(b.dataset.view==="kitchen")renderKitchen();if(b.dataset.view==="history")renderHistory()});
+document.getElementById("search").oninput=renderMenu;document.getElementById("save").onclick=saveOrder;document.getElementById("clear").onclick=()=>{quantities={};renderMenu();updateTotal()};renderCategories();renderMenu();updateTotal();
+</script></body></html>
