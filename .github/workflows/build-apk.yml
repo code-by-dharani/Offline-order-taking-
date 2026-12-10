@@ -36,15 +36,23 @@ jobs:
         with:
           gradle-version: '8.9'
 
-      - name: Configure Android SDK
+      - name: Locate Android SDK tools
+        shell: bash
         run: |
           echo "ANDROID_HOME=/usr/local/lib/android/sdk" >> "$GITHUB_ENV"
-          echo "/usr/local/lib/android/sdk/cmdline-tools/16.0/bin" >> "$GITHUB_PATH"
+          SDKMANAGER="$(find /usr/local/lib/android/sdk -type f -name sdkmanager 2>/dev/null | head -n 1)"
+          if [ -z "$SDKMANAGER" ]; then
+            echo "Android SDK manager was not found on this runner."
+            find /usr/local/lib/android -maxdepth 5 -type d 2>/dev/null | head -100
+            exit 1
+          fi
+          echo "Using SDK manager: $SDKMANAGER"
+          dirname "$SDKMANAGER" >> "$GITHUB_PATH"
           echo "/usr/local/lib/android/sdk/platform-tools" >> "$GITHUB_PATH"
 
       - name: Accept Android SDK licences
         shell: bash
-        run: yes | sdkmanager --licenses || true
+        run: yes | sdkmanager --licenses
 
       - name: Install required Android SDK packages
         run: sdkmanager --install "platform-tools" "platforms;android-35" "build-tools;35.0.0"
